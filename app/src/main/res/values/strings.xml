@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Discover Tunisia</string>
+    <string name="nom_etudiant">Arij Zarai</string>
+    <string name="menu_ouvrir">Ouvrir le menu</string>
+    <string name="menu_fermer">Fermer le menu</string>
+</resources>
