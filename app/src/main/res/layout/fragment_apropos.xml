@@ -3,52 +3,42 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="18dp"
-    android:background="#F5F7FA">
+    android:padding="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Mes favoris ❤️"
-        android:textColor="#123B50"
-        android:textSize="25sp"
-        android:textStyle="bold"/>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Retrouvez les lieux touristiques que vous aimez."
-        android:textColor="#64748B"
-        android:textSize="15sp"/>
+        android:text="Mes favoris"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#183153"
+        android:paddingBottom="12dp" />
 
     <TextView
         android:id="@+id/txtNombreFavoris"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="0 site favori"
-        android:textColor="#16836B"
+        android:text="Nombre de favoris : 0"
+        android:textSize="16sp"
         android:textStyle="bold"
-        android:textSize="16sp"/>
+        android:paddingBottom="12dp" />
+
+    <TextView
+        android:id="@+id/txtAucunFavori"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vous n'avez aucun favori pour le moment."
+        android:textSize="16sp"
+        android:gravity="center"
+        android:padding="20dp"
+        android:visibility="visible" />
 
     <ListView
         android:id="@+id/listFavoris"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="12dp"
-        android:divider="#DDE3E8"
-        android:dividerHeight="8dp"/>
-
-    <TextView
-        android:id="@+id/txtAucunFavori"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="20dp"
-        android:text="Aucun favori pour le moment."
-        android:textColor="#64748B"
-        android:visibility="gone"/>
+        android:dividerHeight="8dp"
+        android:visibility="gone" />
 
 </LinearLayout>

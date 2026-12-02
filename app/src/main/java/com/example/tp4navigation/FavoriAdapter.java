@@ -8,31 +8,31 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class FavoriAdapter extends BaseAdapter {
 
     public interface FavoriListener {
         void onSupprimer(Site site);
-        void onCarte(Site site);
+        void onOuvrirCarte(Site site);
     }
 
     private Context context;
-    private ArrayList<Site> sites;
+    private List<Site> sites;
     private FavoriListener listener;
 
-    public FavoriAdapter(Context context,
-                         ArrayList<Site> sites,
-                         FavoriListener listener) {
-
+    public FavoriAdapter(
+            Context context,
+            List<Site> sites,
+            FavoriListener listener
+    ) {
         this.context = context;
         this.sites = sites;
         this.listener = listener;
     }
 
-    public void updateData(ArrayList<Site> nouvelleListe) {
-        sites.clear();
-        sites.addAll(nouvelleListe);
+    public void updateData(List<Site> nouveauxSites) {
+        sites = nouveauxSites;
         notifyDataSetChanged();
     }
 
@@ -52,36 +52,47 @@ public class FavoriAdapter extends BaseAdapter {
     }
 
     @Override
-    public View getView(int position, View convertView,
-                        ViewGroup parent) {
-
+    public View getView(
+            int position,
+            View convertView,
+            ViewGroup parent
+    ) {
         if (convertView == null) {
-            convertView = LayoutInflater.from(context)
-                    .inflate(R.layout.item_favori, parent, false);
+            convertView = LayoutInflater.from(context).inflate(
+                    R.layout.item_favori,
+                    parent,
+                    false
+            );
         }
 
         TextView nom = convertView.findViewById(R.id.txtNomFavori);
         TextView gouvernorat =
                 convertView.findViewById(R.id.txtGouvernoratFavori);
+        TextView categorie =
+                convertView.findViewById(R.id.txtCategorieFavori);
 
-        Button supprimer =
-                convertView.findViewById(R.id.btnSupprimerFavori);
-
-        Button carte =
+        Button btnCarte =
                 convertView.findViewById(R.id.btnCarteFavori);
+        Button btnSupprimer =
+                convertView.findViewById(R.id.btnSupprimerFavori);
 
         Site site = sites.get(position);
 
         nom.setText(site.getNom());
+        gouvernorat.setText(site.getGouvernorat());
+        categorie.setText(site.getCategorie());
 
-        gouvernorat.setText(
-                site.getGouvernorat() + " - " + site.getCategorie());
+        btnCarte.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onOuvrirCarte(site);
+            }
+        });
 
-        supprimer.setOnClickListener(v ->
-                listener.onSupprimer(site));
-
-        carte.setOnClickListener(v ->
-                listener.onCarte(site));
+        btnSupprimer.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onSupprimer(site);
+            }
+        });
 
         return convertView;
     }

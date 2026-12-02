@@ -1,7 +1,9 @@
 package com.example.tp4navigation;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -11,42 +13,54 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 public class AProposFragment extends Fragment {
 
+    private TextView txtNombreFavoris;
+    private TextView txtAucunFavori;
+    private ListView listFavoris;
+
     private FavoriteManager favoriteManager;
     private FavoriAdapter adapter;
 
-    private ArrayList<Site> tousLesSites;
-    private ArrayList<Site> favoris;
-
-    private TextView nombreFavoris;
-    private TextView aucunFavori;
+    private List<Site> tousLesSites = new ArrayList<>();
+    private List<Site> sitesFavoris = new ArrayList<>();
 
     public AProposFragment() {
-        super(R.layout.fragment_apropos);
+        // Constructeur vide
     }
 
+    @Nullable
     @Override
-    public void onViewCreated(@NonNull View view,
-                              @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        View view = inflater.inflate(
+                R.layout.fragment_apropos,
+                container,
+                false
+        );
+
+        txtNombreFavoris =
+                view.findViewById(R.id.txtNombreFavoris);
+
+        txtAucunFavori =
+                view.findViewById(R.id.txtAucunFavori);
+
+        listFavoris =
+                view.findViewById(R.id.listFavoris);
 
         favoriteManager = new FavoriteManager(requireContext());
 
-        nombreFavoris = view.findViewById(R.id.txtNombreFavoris);
-        aucunFavori = view.findViewById(R.id.txtAucunFavori);
-
-        ListView listView = view.findViewById(R.id.listFavoris);
-
-        chargerExemples();
-
-        favoris = new ArrayList<>();
+        chargerSites();
 
         adapter = new FavoriAdapter(
                 requireContext(),
-                favoris,
+                sitesFavoris,
                 new FavoriAdapter.FavoriListener() {
 
                     @Override
@@ -54,82 +68,120 @@ public class AProposFragment extends Fragment {
                         favoriteManager.supprimerFavori(site.getId());
                         actualiserFavoris();
 
-                        Toast.makeText(requireContext(),
-                                "Favori supprimé",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(
+                                requireContext(),
+                                "Site supprimé des favoris",
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
 
                     @Override
-                    public void onCarte(Site site) {
+                    public void onOuvrirCarte(Site site) {
                         MapHelper.ouvrirCarte(
                                 requireContext(),
                                 site.getLatitude(),
                                 site.getLongitude(),
-                                site.getNom());
+                                site.getNom()
+                        );
                     }
-                });
+                }
+        );
 
-        listView.setAdapter(adapter);
+        listFavoris.setAdapter(adapter);
 
         actualiserFavoris();
+
+        return view;
     }
 
-    private void chargerExemples() {
+    private void chargerSites() {
 
-        tousLesSites = new ArrayList<>();
-
-        tousLesSites.add(new Site(
-                "1", "Amphithéâtre d'El Jem",
-                "Monument historique romain.",
-                "Mahdia", "Patrimoine", "",
-                35.2964, 10.7069));
+        tousLesSites.clear();
 
         tousLesSites.add(new Site(
-                "2", "Parc national de l'Ichkeul",
-                "Parc naturel et réserve de biosphère.",
-                "Bizerte", "Nature", "",
-                37.1636, 9.6742));
+                "1",
+                "El Jem",
+                "Amphithéâtre romain célèbre en Tunisie.",
+                "Mahdia",
+                "Patrimoine",
+                "",
+                35.2964,
+                10.7069
+        ));
 
         tousLesSites.add(new Site(
-                "3", "Sidi Bou Saïd",
-                "Village touristique célèbre.",
-                "Tunis", "Culture", "",
-                36.8700, 10.3470));
+                "2",
+                "Ichkeul",
+                "Parc national connu pour sa biodiversité.",
+                "Bizerte",
+                "Nature",
+                "",
+                37.1636,
+                9.6742
+        ));
 
         tousLesSites.add(new Site(
-                "4", "Plage de Hammamet",
-                "Destination balnéaire.",
-                "Nabeul", "Plage", "",
-                36.4000, 10.6167));
+                "3",
+                "Sidi Bou Said",
+                "Village célèbre pour ses maisons blanches et bleues.",
+                "Tunis",
+                "Culture",
+                "",
+                36.8700,
+                10.3470
+        ));
 
         tousLesSites.add(new Site(
-                "5", "Médina de Tunis",
-                "Site historique et culturel.",
-                "Tunis", "Patrimoine", "",
-                36.7980, 10.1710));
+                "4",
+                "Hammamet",
+                "Destination touristique connue pour ses plages.",
+                "Nabeul",
+                "Plage",
+                "",
+                36.4000,
+                10.6167
+        ));
+
+        tousLesSites.add(new Site(
+                "5",
+                "Medina de Tunis",
+                "Centre historique de la ville de Tunis.",
+                "Tunis",
+                "Patrimoine",
+                "",
+                36.7980,
+                10.1710
+        ));
     }
 
     private void actualiserFavoris() {
 
-        favoris.clear();
+        if (favoriteManager == null || adapter == null) {
+            return;
+        }
 
-        Set<String> ids = favoriteManager.getFavoris();
+        sitesFavoris.clear();
+
+        Set<String> idsFavoris = favoriteManager.getFavoris();
 
         for (Site site : tousLesSites) {
-            if (ids.contains(site.getId())) {
-                favoris.add(site);
+            if (idsFavoris.contains(site.getId())) {
+                sitesFavoris.add(site);
             }
         }
 
-        adapter.updateData(favoris);
+        adapter.updateData(new ArrayList<>(sitesFavoris));
 
-        nombreFavoris.setText(
-                favoris.size() + " site(s) favori(s)");
+        txtNombreFavoris.setText(
+                "Nombre de favoris : " + sitesFavoris.size()
+        );
 
-        if (favoris.isEmpty()) {
-            aucunFavori.setVisibility(View.VISIBLE);
+        if (sitesFavoris.isEmpty()) {
+            txtAucunFavori.setVisibility(View.VISIBLE);
+            listFavoris.setVisibility(View.GONE);
         } else {
-            aucunFavori.setVisibility(View.GONE);
+            txtAucunFavori.setVisibility(View.GONE);
+            listFavoris.setVisibility(View.VISIBLE);
         }
     }
 
@@ -137,7 +189,7 @@ public class AProposFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        if (adapter != null) {
+        if (favoriteManager != null && adapter != null) {
             actualiserFavoris();
         }
     }
