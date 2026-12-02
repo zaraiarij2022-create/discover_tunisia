@@ -4,6 +4,7 @@ package com.example.tp4navigation;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +20,9 @@ public class DetailSiteActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_site);
 
+        // Récupération des composants
+        ImageView image = findViewById(R.id.detailImage);
+
         TextView nom = findViewById(R.id.detailNom);
         TextView gouvernorat = findViewById(R.id.detailGouvernorat);
         TextView categorie = findViewById(R.id.detailCategorie);
@@ -33,30 +37,50 @@ public class DetailSiteActivity extends AppCompatActivity {
         // Récupération des informations du site
         siteId = getIntent().getStringExtra("siteId");
 
-        nom.setText(getIntent().getStringExtra("nom"));
+        String nomSite = getIntent().getStringExtra("nom");
+        String gouvernoratSite = getIntent().getStringExtra("gouvernorat");
+        String categorieSite = getIntent().getStringExtra("categorie");
+        String descriptionSite = getIntent().getStringExtra("description");
 
-        gouvernorat.setText(
-                "📍 " + getIntent().getStringExtra("gouvernorat"));
+        nom.setText(nomSite);
+        gouvernorat.setText("📍 " + gouvernoratSite);
+        categorie.setText("Catégorie : " + categorieSite);
+        description.setText(descriptionSite);
 
-        categorie.setText(
-                "Catégorie : " + getIntent().getStringExtra("categorie"));
-
-        description.setText(
-                getIntent().getStringExtra("description"));
-
+        // Récupération des coordonnées
         double latitude = getIntent().getDoubleExtra("latitude", 0);
         double longitude = getIntent().getDoubleExtra("longitude", 0);
 
         coordonnees.setText(
                 "Latitude : " + latitude
-                        + "\nLongitude : " + longitude);
+                        + "\nLongitude : " + longitude
+        );
+
+        // Affichage de l'image du site
+        String imageUrl = getIntent().getStringExtra("imageUrl");
+
+        if (imageUrl != null && !imageUrl.isEmpty()) {
+
+            int imageRes = getResources().getIdentifier(
+                    imageUrl,
+                    "drawable",
+                    getPackageName()
+            );
+
+            if (imageRes != 0) {
+                image.setImageResource(imageRes);
+            }
+        }
 
         // Vérification de l'identifiant du site
         if (siteId == null || siteId.isEmpty()) {
+
             btnAjouterFavori.setEnabled(false);
+
             Toast.makeText(this,
                     "Identifiant du site introuvable",
                     Toast.LENGTH_SHORT).show();
+
             return;
         }
 
@@ -67,6 +91,7 @@ public class DetailSiteActivity extends AppCompatActivity {
         btnAjouterFavori.setOnClickListener(v -> {
 
             if (favoriteManager.estFavori(siteId)) {
+
                 favoriteManager.supprimerFavori(siteId);
 
                 Toast.makeText(this,
@@ -74,6 +99,7 @@ public class DetailSiteActivity extends AppCompatActivity {
                         Toast.LENGTH_SHORT).show();
 
             } else {
+
                 favoriteManager.ajouterFavori(siteId);
 
                 Toast.makeText(this,
@@ -88,8 +114,11 @@ public class DetailSiteActivity extends AppCompatActivity {
     private void actualiserBoutonFavori() {
 
         if (favoriteManager.estFavori(siteId)) {
+
             btnAjouterFavori.setText("♥ Supprimer des favoris");
+
         } else {
+
             btnAjouterFavori.setText("♡ Ajouter aux favoris");
         }
     }

@@ -1,3 +1,4 @@
+
 package com.example.tp4navigation;
 
 import android.content.Intent;
@@ -36,10 +37,8 @@ public class CoursFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         recherche = view.findViewById(R.id.searchSite);
-        spinnerGouvernorat =
-                view.findViewById(R.id.spinnerGouvernorat);
-        spinnerCategorie =
-                view.findViewById(R.id.spinnerCategorie);
+        spinnerGouvernorat = view.findViewById(R.id.spinnerGouvernorat);
+        spinnerCategorie = view.findViewById(R.id.spinnerCategorie);
 
         ListView listSites = view.findViewById(R.id.listSites);
 
@@ -53,25 +52,20 @@ public class CoursFragment extends Fragment {
 
         configurerFiltres();
 
-        recherche.addTextChangedListener(
-                new android.text.TextWatcher() {
+        recherche.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start,
+                                          int count, int after) {}
 
-                    @Override
-                    public void beforeTextChanged(
-                            CharSequence s, int start, int count, int after) {
-                    }
+            @Override
+            public void onTextChanged(CharSequence s, int start,
+                                      int before, int count) {
+                filtrerSites();
+            }
 
-                    @Override
-                    public void onTextChanged(
-                            CharSequence s, int start, int before, int count) {
-                        filtrerSites();
-                    }
-
-                    @Override
-                    public void afterTextChanged(
-                            android.text.Editable s) {
-                    }
-                });
+            @Override
+            public void afterTextChanged(android.text.Editable s) {}
+        });
 
         listSites.setOnItemClickListener((parent, v, position, id) -> {
 
@@ -80,7 +74,7 @@ public class CoursFragment extends Fragment {
             Intent intent = new Intent(
                     requireContext(), DetailSiteActivity.class);
 
-            intent.putExtra("id", site.getId());
+            intent.putExtra("siteId", site.getId());
             intent.putExtra("nom", site.getNom());
             intent.putExtra("description", site.getDescription());
             intent.putExtra("gouvernorat", site.getGouvernorat());
@@ -98,13 +92,13 @@ public class CoursFragment extends Fragment {
         tousLesSites.add(new Site(
                 "1", "Amphithéâtre d'El Jem",
                 "Un monument romain célèbre et historique.",
-                "Mahdia", "Patrimoine", "",
+                "Mahdia", "Patrimoine", "el_jem",
                 35.2964, 10.7069));
 
         tousLesSites.add(new Site(
                 "2", "Parc national de l'Ichkeul",
                 "Un parc naturel connu pour ses paysages et ses oiseaux.",
-                "Bizerte", "Nature", "",
+                "Bizerte", "Nature", "ichkeul",
                 37.1636, 9.6742));
 
         tousLesSites.add(new Site(
@@ -116,13 +110,13 @@ public class CoursFragment extends Fragment {
         tousLesSites.add(new Site(
                 "4", "Plage de Hammamet",
                 "Une destination balnéaire appréciée des visiteurs.",
-                "Nabeul", "Plage", "",
+                "Nabeul", "Plage", "hammamet",
                 36.4000, 10.6167));
 
         tousLesSites.add(new Site(
                 "5", "Médina de Tunis",
                 "Un lieu historique riche en patrimoine et architecture.",
-                "Tunis", "Patrimoine", "",
+                "Tunis", "Patrimoine", "medina_tunis",
                 36.7980, 10.1710));
 
         sitesFiltres.addAll(tousLesSites);
@@ -140,20 +134,20 @@ public class CoursFragment extends Fragment {
                 "Culture", "Nature", "Plage", "Patrimoine"
         };
 
-        ArrayAdapter<String> adapterGov =
-                new ArrayAdapter<>(requireContext(),
-                        android.R.layout.simple_spinner_item,
-                        gouvernorats);
+        ArrayAdapter<String> adapterGov = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                gouvernorats);
 
         adapterGov.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item);
 
         spinnerGouvernorat.setAdapter(adapterGov);
 
-        ArrayAdapter<String> adapterCat =
-                new ArrayAdapter<>(requireContext(),
-                        android.R.layout.simple_spinner_item,
-                        categories);
+        ArrayAdapter<String> adapterCat = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                categories);
 
         adapterCat.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item);
@@ -165,19 +159,18 @@ public class CoursFragment extends Fragment {
 
                     @Override
                     public void onItemSelected(AdapterView<?> parent,
-                                               View view, int position, long id) {
+                                               View view,
+                                               int position, long id) {
                         filtrerSites();
                     }
 
                     @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
+                    public void onNothingSelected(AdapterView<?> parent) {}
                 };
 
         spinnerGouvernorat.setOnItemSelectedListener(listener);
         spinnerCategorie.setOnItemSelectedListener(listener);
     }
-
 
     private void filtrerSites() {
 
@@ -192,8 +185,7 @@ public class CoursFragment extends Fragment {
         for (Site site : tousLesSites) {
 
             boolean nomCorrespond =
-                    site.getNom().toLowerCase(Locale.ROOT)
-                            .contains(mot);
+                    site.getNom().toLowerCase(Locale.ROOT).contains(mot);
 
             boolean govCorrespond =
                     gov.equals("Tous les gouvernorats")
@@ -208,10 +200,8 @@ public class CoursFragment extends Fragment {
             }
         }
 
-
         sitesFiltres.clear();
         sitesFiltres.addAll(resultat);
-
 
         adapter.notifyDataSetChanged();
     }
