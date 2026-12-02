@@ -7,39 +7,38 @@ import android.widget.Toast;
 
 public class MapHelper {
 
-    public static void ouvrirCarte(Context context,
-                                   double latitude,
-                                   double longitude,
-                                   String nom) {
-
+    public static void ouvrirCarte(
+            Context context,
+            double latitude,
+            double longitude,
+            String nom
+    ) {
         Uri uri = Uri.parse(
-                "geo:" + latitude + "," + longitude
-                        + "?q=" + latitude + "," + longitude
-                        + "(" + Uri.encode(nom) + ")"
+                "geo:" + latitude + "," + longitude +
+                        "?q=" + latitude + "," + longitude +
+                        "(" + Uri.encode(nom) + ")"
         );
 
-        Intent intent = new Intent(
-                Intent.ACTION_VIEW, uri);
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
 
-        intent.setPackage("com.google.android.apps.maps");
-
-        try {
+        if (intent.resolveActivity(context.getPackageManager()) != null) {
             context.startActivity(intent);
+        } else {
+            Uri webUri = Uri.parse(
+                    "https://www.google.com/maps/search/?api=1&query="
+                            + latitude + "," + longitude
+            );
 
-        } catch (Exception e) {
+            Intent webIntent = new Intent(Intent.ACTION_VIEW, webUri);
 
             try {
-                Intent autreIntent = new Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://www.google.com/maps/search/?api=1&query="
-                                + latitude + "," + longitude));
-
-                context.startActivity(autreIntent);
-
-            } catch (Exception erreur) {
-                Toast.makeText(context,
+                context.startActivity(webIntent);
+            } catch (Exception e) {
+                Toast.makeText(
+                        context,
                         "Impossible d'ouvrir la carte",
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         }
     }
