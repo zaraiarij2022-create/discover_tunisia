@@ -59,6 +59,14 @@
             android:layout_marginTop="20dp"
             android:textSize="15sp"
             android:textColor="#334155"/>
+        <Button
+            android:id="@+id/btnAjouterFavori"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ajouter aux favoris"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp"/>
+
 
     </LinearLayout>
 </ScrollView>

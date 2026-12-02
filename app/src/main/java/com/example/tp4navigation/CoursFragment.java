@@ -178,6 +178,7 @@ public class CoursFragment extends Fragment {
         spinnerCategorie.setOnItemSelectedListener(listener);
     }
 
+
     private void filtrerSites() {
 
         String mot = recherche.getText().toString()
@@ -207,6 +208,11 @@ public class CoursFragment extends Fragment {
             }
         }
 
-        adapter.updateData(resultat);
+
+        sitesFiltres.clear();
+        sitesFiltres.addAll(resultat);
+
+
+        adapter.notifyDataSetChanged();
     }
 }

@@ -1,3 +1,4 @@
+
 package com.example.tp4navigation;
 
 import android.content.Context;
@@ -44,15 +45,19 @@ public class SiteAdapter extends BaseAdapter {
         }
 
         TextView nom = convertView.findViewById(R.id.txtNomSite);
+
         TextView gouvernorat =
                 convertView.findViewById(R.id.txtGouvernorat);
+
         TextView categorie =
                 convertView.findViewById(R.id.txtCategorie);
 
         Site site = sites.get(position);
 
         nom.setText(site.getNom());
+
         gouvernorat.setText("📍 " + site.getGouvernorat());
+
         categorie.setText("Catégorie : " + site.getCategorie());
 
         return convertView;
