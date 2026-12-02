@@ -6,50 +6,47 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-
 public class ItineraireManager {
-
-    private static final String PREFS = "DiscoverItineraires";
-    private static final String KEY = "itineraires";
 
     private SharedPreferences preferences;
 
     public ItineraireManager(Context context) {
         preferences = context.getSharedPreferences(
-                PREFS, Context.MODE_PRIVATE);
+                "DiscoverItineraires",
+                Context.MODE_PRIVATE
+        );
     }
 
     public JSONArray getAll() {
-        String data = preferences.getString(KEY, "[]");
+        String json = preferences.getString("itineraires", "[]");
 
         try {
-            return new JSONArray(data);
+            return new JSONArray(json);
         } catch (Exception e) {
             return new JSONArray();
         }
     }
 
-    private void save(JSONArray itineraires) {
+    private void sauvegarder(JSONArray itineraires) {
         preferences.edit()
-                .putString(KEY, itineraires.toString())
+                .putString("itineraires", itineraires.toString())
                 .apply();
     }
 
     public void ajouterItineraire(String nom, String description) {
-
-        JSONArray liste = getAll();
+        JSONArray itineraires = getAll();
 
         try {
-            JSONObject objet = new JSONObject();
+            JSONObject nouvelItineraire = new JSONObject();
 
-            objet.put("id", String.valueOf(System.currentTimeMillis()));
-            objet.put("nom", nom);
-            objet.put("description", description);
-            objet.put("sites", new JSONArray());
+            nouvelItineraire.put("id", String.valueOf(System.currentTimeMillis()));
+            nouvelItineraire.put("nom", nom);
+            nouvelItineraire.put("description", description);
+            nouvelItineraire.put("sites", new JSONArray());
 
-            liste.put(objet);
-            save(liste);
+            itineraires.put(nouvelItineraire);
+
+            sauvegarder(itineraires);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -57,54 +54,47 @@ public class ItineraireManager {
     }
 
     public void supprimerItineraire(String id) {
+        JSONArray anciens = getAll();
+        JSONArray nouveaux = new JSONArray();
 
-        JSONArray liste = getAll();
-        JSONArray nouvelleListe = new JSONArray();
+        for (int i = 0; i < anciens.length(); i++) {
+            JSONObject itineraire = anciens.optJSONObject(i);
 
-        for (int i = 0; i < liste.length(); i++) {
-            JSONObject objet = liste.optJSONObject(i);
-
-            if (objet != null &&
-                    !objet.optString("id").equals(id)) {
-                nouvelleListe.put(objet);
+            if (itineraire != null &&
+                    !itineraire.optString("id").equals(id)) {
+                nouveaux.put(itineraire);
             }
         }
 
-        save(nouvelleListe);
+        sauvegarder(nouveaux);
     }
 
-    public void ajouterSite(String id, String siteId) {
+    public void ajouterSite(String itineraireId, String siteId) {
+        JSONArray itineraires = getAll();
 
-        JSONArray liste = getAll();
+        for (int i = 0; i < itineraires.length(); i++) {
+            JSONObject itineraire = itineraires.optJSONObject(i);
 
-        for (int i = 0; i < liste.length(); i++) {
+            if (itineraire != null &&
+                    itineraire.optString("id").equals(itineraireId)) {
 
-            JSONObject objet = liste.optJSONObject(i);
-
-            if (objet != null &&
-                    objet.optString("id").equals(id)) {
-
-                JSONArray sites = objet.optJSONArray("sites");
+                JSONArray sites = itineraire.optJSONArray("sites");
 
                 if (sites == null) {
                     sites = new JSONArray();
                 }
 
-                boolean existe = false;
-
+                // منع إضافة نفس الموقع مرتين
                 for (int j = 0; j < sites.length(); j++) {
                     if (sites.optString(j).equals(siteId)) {
-                        existe = true;
-                        break;
+                        return;
                     }
                 }
 
-                if (!existe) {
-                    sites.put(siteId);
-                }
+                sites.put(siteId);
 
                 try {
-                    objet.put("sites", sites);
+                    itineraire.put("sites", sites);
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -113,83 +103,35 @@ public class ItineraireManager {
             }
         }
 
-        save(liste);
+        sauvegarder(itineraires);
     }
 
-    public void supprimerSite(String id, int position) {
+    public void supprimerSite(String itineraireId, int position) {
+        JSONArray itineraires = getAll();
 
-        JSONArray liste = getAll();
+        for (int i = 0; i < itineraires.length(); i++) {
+            JSONObject itineraire = itineraires.optJSONObject(i);
 
-        for (int i = 0; i < liste.length(); i++) {
+            if (itineraire != null &&
+                    itineraire.optString("id").equals(itineraireId)) {
 
-            JSONObject objet = liste.optJSONObject(i);
+                JSONArray anciens = itineraire.optJSONArray("sites");
 
-            if (objet != null &&
-                    objet.optString("id").equals(id)) {
-
-                JSONArray sites = objet.optJSONArray("sites");
-
-                if (sites != null &&
-                        position >= 0 &&
-                        position < sites.length()) {
-
-                    JSONArray nouvelleListe = new JSONArray();
-
-                    for (int j = 0; j < sites.length(); j++) {
-                        if (j != position) {
-                            nouvelleListe.put(sites.optString(j));
-                        }
-                    }
-
-                    try {
-                        objet.put("sites", nouvelleListe);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-
-                break;
-            }
-        }
-
-        save(liste);
-    }
-
-    public void deplacerSite(String id, int anciennePosition,
-                             int nouvellePosition) {
-
-        JSONArray liste = getAll();
-
-        for (int i = 0; i < liste.length(); i++) {
-
-            JSONObject objet = liste.optJSONObject(i);
-
-            if (objet != null &&
-                    objet.optString("id").equals(id)) {
-
-                JSONArray sites = objet.optJSONArray("sites");
-
-                if (sites == null ||
-                        anciennePosition < 0 ||
-                        nouvellePosition < 0 ||
-                        anciennePosition >= sites.length() ||
-                        nouvellePosition >= sites.length()) {
+                if (anciens == null || position < 0 ||
+                        position >= anciens.length()) {
                     return;
                 }
 
-                ArrayList<String> elements = new ArrayList<>();
+                JSONArray nouveaux = new JSONArray();
 
-                for (int j = 0; j < sites.length(); j++) {
-                    elements.add(sites.optString(j));
+                for (int j = 0; j < anciens.length(); j++) {
+                    if (j != position) {
+                        nouveaux.put(anciens.optString(j));
+                    }
                 }
 
-                String element = elements.remove(anciennePosition);
-                elements.add(nouvellePosition, element);
-
-                JSONArray nouveauTableau = new JSONArray(elements);
-
                 try {
-                    objet.put("sites", nouveauTableau);
+                    itineraire.put("sites", nouveaux);
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -198,6 +140,56 @@ public class ItineraireManager {
             }
         }
 
-        save(liste);
+        sauvegarder(itineraires);
+    }
+
+    public void deplacerSite(String itineraireId, int from, int to) {
+        JSONArray itineraires = getAll();
+
+        for (int i = 0; i < itineraires.length(); i++) {
+            JSONObject itineraire = itineraires.optJSONObject(i);
+
+            if (itineraire != null &&
+                    itineraire.optString("id").equals(itineraireId)) {
+
+                JSONArray sites = itineraire.optJSONArray("sites");
+
+                if (sites == null || from < 0 || to < 0 ||
+                        from >= sites.length() || to >= sites.length()) {
+                    return;
+                }
+
+                String site = sites.optString(from);
+                JSONArray nouveaux = new JSONArray();
+
+                for (int j = 0; j < sites.length(); j++) {
+                    if (j != from) {
+                        nouveaux.put(sites.optString(j));
+                    }
+                }
+
+                JSONArray resultat = new JSONArray();
+
+                for (int j = 0; j < nouveaux.length() + 1; j++) {
+                    if (j == to) {
+                        resultat.put(site);
+                    }
+
+                    if (j < nouveaux.length()) {
+                        resultat.put(nouveaux.optString(j));
+                    }
+                }
+
+                try {
+                    itineraire.put("sites", resultat);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                break;
+            }
+        }
+
+        sauvegarder(itineraires);
     }
 }

@@ -20,8 +20,8 @@ public class ItineraireAdapter extends BaseAdapter {
         this.itineraires = itineraires;
     }
 
-    public void updateData(JSONArray nouvelleListe) {
-        itineraires = nouvelleListe;
+    public void updateData(JSONArray nouvellesDonnees) {
+        itineraires = nouvellesDonnees;
         notifyDataSetChanged();
     }
 
@@ -41,8 +41,7 @@ public class ItineraireAdapter extends BaseAdapter {
     }
 
     @Override
-    public View getView(int position, View convertView,
-                        ViewGroup parent) {
+    public View getView(int position, View convertView, ViewGroup parent) {
 
         if (convertView == null) {
             convertView = LayoutInflater.from(context)
@@ -50,22 +49,19 @@ public class ItineraireAdapter extends BaseAdapter {
         }
 
         TextView nom = convertView.findViewById(R.id.txtNomItineraire);
-        TextView description =
-                convertView.findViewById(R.id.txtDescriptionItineraire);
-        TextView nombre =
-                convertView.findViewById(R.id.txtNombreSites);
+        TextView description = convertView.findViewById(R.id.txtDescriptionItineraire);
+        TextView nombreSites = convertView.findViewById(R.id.txtNombreSites);
 
-        JSONObject objet = itineraires.optJSONObject(position);
+        JSONObject itineraire = itineraires.optJSONObject(position);
 
-        if (objet != null) {
-            nom.setText(objet.optString("nom"));
-            description.setText(objet.optString("description"));
+        if (itineraire != null) {
+            nom.setText(itineraire.optString("nom"));
+            description.setText(itineraire.optString("description"));
 
-            JSONArray sites = objet.optJSONArray("sites");
+            JSONArray sites = itineraire.optJSONArray("sites");
+            int nombre = sites == null ? 0 : sites.length();
 
-            int total = sites == null ? 0 : sites.length();
-
-            nombre.setText(total + " site(s) dans cette excursion");
+            nombreSites.setText(nombre + " site(s) touristique(s)");
         }
 
         return convertView;
