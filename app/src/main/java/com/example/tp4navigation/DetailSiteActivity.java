@@ -87,7 +87,7 @@ public class DetailSiteActivity extends AppCompatActivity {
             image.setImageResource(imageRes);
         }
 
-        // Vérification de l'identifiant du site
+        
         if (siteId == null || siteId.isEmpty()) {
 
             btnAjouterFavori.setEnabled(false);
