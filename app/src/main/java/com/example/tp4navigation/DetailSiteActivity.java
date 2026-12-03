@@ -1,4 +1,3 @@
-
 package com.example.tp4navigation;
 
 import android.os.Bundle;
@@ -58,21 +57,37 @@ public class DetailSiteActivity extends AppCompatActivity {
 
         // Affichage de l'image du site
         String imageUrl = getIntent().getStringExtra("imageUrl");
+        int imageRes = 0;
 
-        if (imageUrl != null && !imageUrl.isEmpty()) {
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+            String cleanName = imageUrl.trim().toLowerCase();
+            if (cleanName.contains(".")) {
+                cleanName = cleanName.substring(0, cleanName.lastIndexOf('.'));
+            }
+            imageRes = getResources().getIdentifier(cleanName, "drawable", getPackageName());
+        }
 
-            int imageRes = getResources().getIdentifier(
-                    imageUrl,
-                    "drawable",
-                    getPackageName()
-            );
-
-            if (imageRes != 0) {
-                image.setImageResource(imageRes);
+        // Ken imageUrl fergha aw mal9ach drawable, njarbou bl-esm mte3 l-site
+        if (imageRes == 0 && nomSite != null) {
+            String nomLower = nomSite.trim().toLowerCase();
+            if (nomLower.contains("sidi bou")) {
+                imageRes = R.drawable.sidi_bou_said;
+            } else if (nomLower.contains("jem")) {
+                imageRes = R.drawable.el_jem;
+            } else if (nomLower.contains("hammamet")) {
+                imageRes = R.drawable.hammamet;
+            } else if (nomLower.contains("ichkeul")) {
+                imageRes = R.drawable.ichkeul;
+            } else if (nomLower.contains("medina") || nomLower.contains("tunis")) {
+                imageRes = R.drawable.medina_tunis;
             }
         }
 
-        // Vérification de l'identifiant du site
+        if (imageRes != 0) {
+            image.setImageResource(imageRes);
+        }
+
+        
         if (siteId == null || siteId.isEmpty()) {
 
             btnAjouterFavori.setEnabled(false);
