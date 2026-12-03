@@ -29,7 +29,7 @@ public class AProposFragment extends Fragment {
     private List<Site> sitesFavoris = new ArrayList<>();
 
     public AProposFragment() {
-        // Constructeur vide
+
     }
 
     @Nullable
