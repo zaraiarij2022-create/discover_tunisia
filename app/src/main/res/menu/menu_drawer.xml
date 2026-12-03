@@ -10,9 +10,9 @@
             android:icon="@android:drawable/ic_menu_search"
             android:title="Sites Touristiques" />
         <item
-            android:id="@+id/nav_itinéraire"
+            android:id="@+id/nav_itineraire"
             android:icon="@android:drawable/ic_menu_my_calendar"
-            android:title="Itinéraires" />
+            android:title="Itineraires" />
         <item
             android:id="@+id/nav_favoris"
             android:icon="@android:drawable/star_big_on"

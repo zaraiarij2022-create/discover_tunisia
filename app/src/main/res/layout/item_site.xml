@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#FFFFFF">
+
+    <TextView
+        android:id="@+id/txtNomSite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Nom du site"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#123B50"/>
+
+    <TextView
+        android:id="@+id/txtGouvernorat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Gouvernorat"
+        android:textSize="14sp"
+        android:textColor="#64748B"/>
+
+    <TextView
+        android:id="@+id/txtCategorie"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Catégorie"
+        android:textSize="14sp"
+        android:textColor="#16836B"/>
+
+</LinearLayout>
